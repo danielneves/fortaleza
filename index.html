@@ -11,7 +11,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{--ink:#243b3a;--muted:#60716a;--deep:#f2ead9;--panel:rgba(248,243,230,.94);--line:rgba(52,79,72,.2);--lime:#d46f4d;--sand:#e8c98f;--aqua:#6faaa4}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d9e1d4;color:var(--ink);font-family:'DM Sans',sans-serif}button{font:inherit;color:inherit;cursor:pointer}#app{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d9e1d4;color:var(--ink);font-family:'DM Sans',sans-serif}button{font:inherit;color:inherit;cursor:pointer}#app{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}#paint-overlay{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.25;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E"),radial-gradient(ellipse at 20% 25%,rgba(255,248,222,.22),transparent 42%),radial-gradient(ellipse at 78% 72%,rgba(191,150,105,.13),transparent 45%);background-size:180px 180px,100% 100%,100% 100%;}
 #topbar{position:absolute;z-index:5;top:0;left:0;right:0;padding:24px 28px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;gap:20px;background:linear-gradient(180deg,rgba(242,234,217,.92),rgba(242,234,217,0))}
 .brand{display:flex;gap:12px;align-items:flex-start}.brand-mark{width:38px;height:38px;border:1px solid rgba(230,221,193,.48);border-radius:50%;display:grid;place-items:center;color:var(--lime);font-size:19px;flex:none;background:rgba(255,250,238,.9)}.eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.17em;text-transform:uppercase;color:var(--lime);margin:1px 0 7px}.brand h1{font:800 clamp(18px,2.2vw,27px)/1.06 Manrope,sans-serif;letter-spacing:-.04em;margin:0}.brand p{font-size:12px;color:#d2d8cd;margin:6px 0 0;letter-spacing:.015em}
 .top-actions{display:flex;gap:9px;pointer-events:auto;align-items:center}.ghost-btn,.solid-btn{border:1px solid var(--line);border-radius:999px;padding:10px 15px;font-size:11px;font-weight:700;letter-spacing:.035em;background:rgba(255,250,238,.88);backdrop-filter:blur(12px);transition:.2s}.ghost-btn:hover,.solid-btn:hover{border-color:rgba(198,214,138,.7);transform:translateY(-1px)}.solid-btn{background:var(--lime);border-color:var(--lime);color:#1b302b}.icon{font-size:14px;margin-right:6px}
@@ -32,6 +32,7 @@
 </head>
 <body>
 <div id="app">
+  <div id="paint-overlay" aria-hidden="true"></div>
   <div id="loading"><div class="loading-inner"><div class="loading-mark">◉</div><div class="loading-title">Preparando a paisagem...</div><div class="loading-sub">Fortaleza · Holoceno</div></div></div>
   <div id="topbar">
     <div class="brand"><div class="brand-mark">◉</div><div><div class="eyebrow">Atlas vivo · Ceará</div><h1>Fortaleza antes da cidade</h1><p>Uma viagem interativa por 10 mil anos de paisagem</p></div></div>
@@ -58,22 +59,23 @@ const $ = (id) => document.getElementById(id);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#d9e1d4');
 scene.fog = new THREE.Fog('#d9e1d4', 65, 145);
-const camera = new THREE.PerspectiveCamera(43, innerWidth / innerHeight, 0.1, 260);
+const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 260);
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = false;
+renderer.setClearColor('#d9e1d4');
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 $('app').insertBefore(renderer.domElement, $('app').firstChild);
 
-scene.add(new THREE.HemisphereLight(0xf2f1df, 0x64705c, 2.0));
+scene.add(new THREE.HemisphereLight(0xf7f0df, 0x8b8067, 2.4));
 const sun = new THREE.DirectionalLight(0xffe6bf, 2.3);
 sun.position.set(-28, 46, 20); sun.castShadow = true; sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-65; sun.shadow.camera.right=65; sun.shadow.camera.top=65; sun.shadow.camera.bottom=-65;
 scene.add(sun);
-const fill = new THREE.DirectionalLight(0xa9d2d8, .6); fill.position.set(30,18,-35); scene.add(fill);
+const fill = new THREE.DirectionalLight(0xf3d9b6, .35); fill.position.set(30,18,-35); scene.add(fill);
 
 const mats = {};
 function mat(name,color,roughness=.9,extra={}){ if(!mats[name]) mats[name]=new THREE.MeshToonMaterial({color,...extra}); return mats[name]; }
@@ -182,8 +184,9 @@ addRiver(modern,[[-2,-54],[-1,-38],[-4,-24],[-3,-10],[-7,5],[-5,20],[-9,37],[-11
 // Avatar jogável em terceira pessoa.
 const avatar=new THREE.Group();scene.add(avatar);
 const avatarSkin=mat('avatarSkin','#bd805e'),avatarCloth=mat('avatarCloth','#d46f4d'),avatarDark=mat('avatarDark','#344c43');
-const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.8,4,8),avatarCloth);torso.position.y=1.22;avatar.add(torso);
-const swimwear=new THREE.Mesh(new THREE.CylinderGeometry(.34,.32,.42,8),mat('swimwear','#e45d48'));swimwear.position.y=.68;avatar.add(swimwear);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.39,.72,4,8),avatarSkin);torso.position.y=1.22;avatar.add(torso);
+const shirt=new THREE.Mesh(new THREE.CapsuleGeometry(.415,.76,4,8),avatarCloth);shirt.position.y=1.24;avatar.add(shirt);
+const swimwear=new THREE.Mesh(new THREE.CylinderGeometry(.35,.33,.43,8),mat('swimwear','#e45d48'));swimwear.position.y=.68;avatar.add(swimwear);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.31,12,9),avatarSkin);head.position.y=2.08;head.castShadow=true;avatar.add(head);
 const hair=new THREE.Mesh(new THREE.SphereGeometry(.32,10,7,0,Math.PI*2,0,Math.PI*.55),avatarDark);hair.position.set(0,2.18,-.025);avatar.add(hair);
 const arms=[];const legs=[];
@@ -300,7 +303,7 @@ function updateAvatar(dt,time){
  const swing=moving?Math.sin(time*11)*.48:0;arms[0].rotation.x=swing;arms[1].rotation.x=-swing;legs[0].rotation.x=-swing;legs[1].rotation.x=swing;
  avatar.position.y=moving?Math.abs(Math.sin(time*11))*.035:0;
  const inWater=period==='now'&&avatar.position.x>13;
- torso.visible=!inWater;swimwear.visible=inWater;
+ torso.visible=true;shirt.visible=!inWater;swimwear.visible=inWater;
 }
 function updateCamera(dt){
  const target=avatar.position.clone().add(new THREE.Vector3(0,1.2,0));cameraTarget.lerp(target,1-Math.pow(.001,dt));
