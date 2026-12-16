@@ -23,7 +23,7 @@
 #modal{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%) scale(.98);opacity:0;pointer-events:none;width:min(420px,calc(100vw - 32px));padding:23px 24px 21px;background:rgba(17,38,37,.95);border:1px solid rgba(221,221,192,.26);border-radius:18px;box-shadow:0 25px 100px rgba(0,0,0,.45);backdrop-filter:blur(18px);transition:.22s}.modal-open #modal{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}.modal-close{position:absolute;right:14px;top:13px;border:1px solid var(--line);width:29px;height:29px;border-radius:50%;background:transparent;color:#dce4d6;font-size:17px;line-height:1}.modal-kicker{font:10px 'DM Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--lime);margin-bottom:9px}.modal-title{font:700 23px/1.12 Manrope,sans-serif;letter-spacing:-.04em;margin:0 32px 12px 0}.modal-text{font-size:13px;line-height:1.72;color:#d1dbd1;margin:0}.modal-foot{font:9px 'DM Mono',monospace;line-height:1.5;color:#91a69a;border-top:1px solid var(--line);margin-top:17px;padding-top:11px}
 #disclaimer{position:absolute;z-index:4;top:160px;right:28px;width:190px;font:9px/1.5 'DM Mono',monospace;letter-spacing:.025em;color:rgba(232,232,212,.68);text-align:right;pointer-events:none}
 #help{position:absolute;z-index:5;top:160px;left:28px;background:rgba(15,34,34,.6);border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:#d3dece;font:10px 'DM Mono',monospace;pointer-events:auto;backdrop-filter:blur(10px)}
-#pad{position:absolute;z-index:5;left:16px;bottom:88px;display:none;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:5px}.pad-btn{border:1px solid rgba(229,231,211,.25);border-radius:10px;background:rgba(17,38,37,.74);color:#eef0dc;font-size:15px;touch-action:none}.pad-btn:active{background:var(--lime);color:#1b302b}
+#pad{position:absolute;z-index:5;left:16px;bottom:88px;display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:6px}.pad-btn{border:1px solid rgba(229,231,211,.25);border-radius:12px;background:rgba(17,38,37,.82);color:#eef0dc;font-size:18px;touch-action:none;user-select:none;-webkit-user-select:none}.pad-btn:active{background:var(--lime);color:#1b302b}
 #toast{position:absolute;z-index:10;top:145px;left:50%;transform:translateX(-50%) translateY(-8px);background:#d4dfaa;color:#1c322d;font-size:11px;font-weight:700;padding:10px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s}#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #loading{position:absolute;inset:0;z-index:20;background:#172b2c;display:grid;place-items:center;transition:opacity .6s}.loading-inner{text-align:center}.loading-mark{font:44px Manrope;color:var(--lime);margin-bottom:14px}.loading-title{font:700 16px Manrope;letter-spacing:-.02em}.loading-sub{font:10px 'DM Mono';letter-spacing:.14em;color:#9aafa1;margin-top:7px;text-transform:uppercase}
 @media(max-width:720px){#topbar{padding:16px}.brand-mark{width:31px;height:31px;font-size:15px}.brand h1{font-size:17px}.brand p{font-size:10px}.top-actions .ghost-btn{display:none}.top-actions .solid-btn{font-size:10px;padding:9px 12px}#timeline{top:86px;width:calc(100% - 28px);justify-content:center}.time-btn{padding:9px 12px;font-size:10px;flex:1}.time-btn .year{font-size:8px}#left-note{left:16px;top:auto;bottom:145px;transform:none;width:180px}.note-title{font-size:18px}.note-copy{font-size:10px}#status{right:14px;bottom:15px;width:170px;padding:12px}#status h2{font-size:14px}.status-desc{font-size:9px}#controls{left:15px;bottom:18px}.control-group{display:none}#disclaimer{right:15px;top:137px;width:140px;font-size:8px}#help{left:15px;top:137px;padding:7px 9px;font-size:9px}#pad{display:grid}#pad .up{grid-column:2;grid-row:1}#pad .left{grid-column:1;grid-row:2}#pad .down{grid-column:2;grid-row:2}#pad .right{grid-column:3;grid-row:2}.hotspot{font-size:9px;padding:6px 8px}.hotspot:before{width:5px;height:5px;margin-right:5px}}
@@ -145,7 +145,22 @@ function addDeer(parent,x,z,s=1){const g=new THREE.Group();const fur=mat('deer',
  for(const side of [-1,1]){cylinder(g,.035*s,.05*s,.47*s,.7*s,1.76*s,side*.12*s,dark,5);cylinder(g,.025*s,.035*s,.26*s,.68*s,2.08*s,side*.23*s,dark,5);}
  g.position.set(x,0,z);parent.add(g);return g;}
 function addArmadillo(parent,x,z,s=1){const g=new THREE.Group();const shell=mat('armadillo','#8d8171');const under=mat('armunder','#b7a18a');sphere(g,.72*s,.55*s,.52*s,0,.62*s,0,shell);sphere(g,.34*s,.27*s,.3*s,.62*s,.52*s,.02,under);for(let side of [-1,1])for(let zz of [-.28,.28])cylinder(g,.07*s,.09*s,.32*s,side*.42*s,.05*s,zz*s,under,5);g.position.set(x,0,z);parent.add(g);return g;}
-addDeer(ancient,8,18,.9);addArmadillo(ancient,21,-7,.8);
+// Fauna em primeiro plano: animais maiores e próximos ao percurso inicial.
+addDeer(ancient,-3,-10,1.45);
+addDeer(ancient,5,-17,1.2);
+addArmadillo(ancient,3,-5,1.25);
+addArmadillo(ancient,12,-12,.95);
+function addBird(parent,x,y,z,s=1){
+ const g=new THREE.Group(),feather=mat('birdfeather','#6f6650'),beak=mat('birdbeak','#c58b4c');
+ sphere(g,.32*s,.18*s,.2*s,0,0,0,feather);
+ sphere(g,.13*s,.13*s,.13*s,.24*s,.07*s,0,feather);
+ const wing1=box(g,.32*s,.045*s,.22*s,-.05*s,.04*s,-.12*s,feather);
+ const wing2=box(g,.32*s,.045*s,.22*s,-.05*s,.04*s,.12*s,feather);
+ wing1.rotation.z=.18;wing2.rotation.z=-.18;
+ const bill=new THREE.Mesh(new THREE.ConeGeometry(.07*s,.2*s,5),beak);bill.rotation.z=-Math.PI/2;bill.position.set(.39*s,.04*s,0);g.add(bill);
+ g.position.set(x,y,z);parent.add(g);return g;
+}
+addBird(ancient,-1,1.7,-15,1.15);addBird(ancient,2,2.2,-19,.9);addBird(ancient,8,1.5,-8,1.05);
 
 // Cidade atual: quadras, edifícios, avenida costeira e coqueiros.
 const road=box(modern,5,.08,110,4,-.12,0,mat('road','#77796f'));road.castShadow=false;
@@ -181,7 +196,7 @@ const stories={
   {pos:[33,.45,-15],label:'O mar mais distante',kicker:'Linha de costa',title:'A praia estava longe daqui',text:'No início do Holoceno, o nível do mar era bem mais baixo que o atual. A maquete desloca a linha costeira para leste para tornar essa transformação visível. A posição exata da antiga praia, porém, não está sendo cartografada aqui.',foot:'A linha de costa é esquemática; não representa uma medição geográfica.'},
   {pos:[-5,.8,-19],label:'Rios e água doce',kicker:'Água e território',title:'A água orientava os deslocamentos',text:'Rios, lagoas e áreas úmidas eram referências importantes para a vida em uma paisagem mais aberta e possivelmente mais seca. Os cursos mostrados nesta cena são simplificados e não reconstituem os leitos antigos com precisão.',foot:'Representação ambiental interpretativa.'},
   {pos:[-15,2.8,8],label:'Acampamento',kicker:'Vida cotidiana',title:'Pequenos grupos em movimento',text:'Grupos de caçadores-coletores poderiam organizar acampamentos temporários e deslocar-se em busca de água, animais e plantas. O abrigo, o fogo e as ferramentas desta cena são recursos didáticos: não reproduzem um achado específico de Fortaleza.',foot:'Não há comprovação de que este acampamento existiu neste ponto.'},
-  {pos:[16,1.5,16],label:'Fauna nativa',kicker:'Biodiversidade',title:'Animais da paisagem',text:'Veados, tatus e aves ajudam a imaginar parte da fauna de ambientes abertos. A transição entre o Pleistoceno e o Holoceno também foi marcada pelo desaparecimento de grandes mamíferos. A presença de uma espécie em uma data e local específicos exige evidência paleontológica.',foot:'Fauna ilustrativa, não inventário paleontológico local.'},
+  {pos:[1,2,-10],label:'Ver os animais',kicker:'Biodiversidade',title:'Veados, tatus e aves na paisagem',text:'Agora você pode observar animais inspirados na fauna de ambientes abertos: veados, tatus e aves. Eles foram colocados perto do percurso inicial para facilitar a descoberta. São modelos ilustrativos, não uma afirmação de que essas espécies foram encontradas exatamente neste ponto ou nessa data.',foot:'Fauna ilustrativa; a ocorrência local e cronologia de cada espécie exigem evidência paleontológica.'},
   {pos:[-31,.8,25],label:'Paisagem de dunas',kicker:'Clima e vegetação',title:'Uma planície mais aberta',text:'A paisagem é representada com campos, arbustos e dunas antigas, em vez da orla densamente urbanizada de hoje. A reconstrução resume hipóteses paleoambientais regionais e não deve ser lida como uma fotografia do território.',foot:'Síntese visual de caráter educativo.'}
  ],
  now:[
@@ -203,7 +218,7 @@ function closeStory(){document.body.classList.remove('modal-open');}
 $('modalClose').addEventListener('click',closeStory);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeStory()});
 
 let period=new URLSearchParams(location.search).get('epoca')==='passado'?'past':'now';
-let cameraYaw=2.82,cameraPitch=.86,cameraDistance=36,aerial=false;
+let cameraYaw=2.82,cameraPitch=.86,cameraDistance=innerWidth<=720?27:36,aerial=false;
 const cameraTarget=new THREE.Vector3();
 function setPeriod(next){period=next;const isPast=period==='past';ancient.visible=isPast;modern.visible=!isPast;
  ocean.position.x=(isPast?34:13)+39;
