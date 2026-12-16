@@ -10,7 +10,7 @@ Uma experiência interativa para explorar, comparar e imaginar as transformaçõ
 - Uma sequência guiada de capítulos, além de marcadores que podem ser explorados livremente.
 - Um personagem em terceira pessoa para percorrer a paisagem.
 - Elementos ambientais e urbanos simplificados, com ilustrações e textos contextualizando as descobertas.
-- Interface adaptada para desktop e celular.
+- Interface adaptada para desktop e celular, com tratamento visual inspirado em papel e pintura aquarelada.
 
 ## Controles
 
@@ -25,12 +25,12 @@ Uma experiência interativa para explorar, comparar e imaginar as transformaçõ
 | Trocar de época | Botões **Fortaleza hoje** e **Há 10 mil anos** |
 | No celular | Usar o direcional na tela |
 
-Ao entrar na área do mar no cenário atual, o personagem troca a roupa por uma sunga.
+Ao entrar na área do mar no cenário atual, o personagem mantém o corpo visível, retira a camisa e passa a usar sunga.
 
 ## Tecnologias
 
 - HTML, CSS e JavaScript.
-- [Three.js](https://threejs.org/) para a cena interativa.
+- [Three.js](https://threejs.org/) para a cena interativa, com materiais chapados e uma camada visual texturizada para sugerir papel e pigmento aquarelado.
 - Three.js carregado por CDN; é necessária conexão com a internet.
 
 ## Executar localmente
